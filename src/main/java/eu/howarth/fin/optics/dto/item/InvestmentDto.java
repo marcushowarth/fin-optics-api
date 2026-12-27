@@ -1,6 +1,7 @@
 package eu.howarth.fin.optics.dto.item;
 
 import java.math.BigDecimal;
+import java.util.List;
 
 public record InvestmentDto(
         String name,
@@ -14,5 +15,6 @@ public record InvestmentDto(
         String contributionEnd,
         String drawdownStart,
         BigDecimal monthlyDrawdown,
-        BigDecimal drawdownGrowthRate
+        BigDecimal drawdownGrowthRate,
+        List<InvestmentChangeDto> changes
 ) implements FinancialItemDto {}

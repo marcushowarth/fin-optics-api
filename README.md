@@ -48,6 +48,21 @@ to the horizon; `event` is a one-off dated cash movement with a signed `amount`
 (positive in, negative out). All months are `"YYYY-MM"` strings. `startingCash`
 (optional) seeds the cash position at `from`.
 
+An `investment` may carry `changes`, dated and applied in date order:
+
+```json
+"changes": [
+  { "kind": "sale", "date": "2030-06", "amount": 20000 },
+  { "kind": "sale", "date": "2031-06", "percent": 25, "target": "ISA cash" },
+  { "kind": "drawdown", "date": "2032-01", "monthlyDrawdown": 2500 }
+]
+```
+
+A `sale` has exactly one of `amount` or `percent`. Its money goes to the cash
+position, or, with `target`, into the investment of that name (no cash moves).
+A `drawdown` change sets the monthly drawdown from its date. A bad date, a sale
+loop, or a target that is not an investment returns `400` with `{"error": "..."}`.
+
 **Response**
 
 ```json
