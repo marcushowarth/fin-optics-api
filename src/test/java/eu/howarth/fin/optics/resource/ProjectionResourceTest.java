@@ -51,4 +51,36 @@ class ProjectionResourceTest {
                 .body("realTerms.netWorth.base", not(anEmptyMap()))
                 .body("realTerms.netWorth.high", not(anEmptyMap()));
     }
+
+    // The UI sends fields the API doesn't model (an item id, its group, the
+    // tranche it was imported from). They must be ignored, and results come back
+    // keyed by the item's name, which the UI sets to its id.
+    private static final String ITEMS_WITH_UI_ONLY_FIELDS = """
+            {
+              "from": "2026-01",
+              "to": "2026-06",
+              "base": "2026-01",
+              "startingCash": 0,
+              "items": [
+                {"type":"investment","id":"a1","name":"a1","groupId":"g1","tranche":"Bond","wrapper":"ISA","holdings":[{"name":"x","value":1}],
+                 "description":"","start":"2026-01","startValue":1000,"annualGrowthRate":0.05},
+                {"type":"investment","id":"b2","name":"b2","groupId":"g1","tranche":"Bond",
+                 "description":"","start":"2026-01","startValue":2000,"annualGrowthRate":0.05}
+              ],
+              "scenarios": [{"name":"base","annualRate":0.035}]
+            }
+            """;
+
+    @Test
+    void ignoresUiOnlyItemFieldsAndKeysResultsByName() {
+        given()
+                .contentType("application/json")
+                .body(ITEMS_WITH_UI_ONLY_FIELDS)
+        .when()
+                .post("/api/projection")
+        .then()
+                .statusCode(200)
+                .body("nominal.itemPositions.a1", not(anEmptyMap()))
+                .body("nominal.itemPositions.b2", not(anEmptyMap()));
+    }
 }
