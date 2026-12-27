@@ -5,6 +5,7 @@ import eu.howarth.fin.planning.*;
 
 import java.math.BigDecimal;
 import java.time.YearMonth;
+import java.util.List;
 import java.util.Optional;
 
 public class FinancialItemMapper {
@@ -27,7 +28,10 @@ public class FinancialItemMapper {
                     Optional.ofNullable(i.contributionEnd()).map(YearMonth::parse),
                     Optional.ofNullable(i.drawdownStart()).map(YearMonth::parse),
                     Optional.ofNullable(i.monthlyDrawdown()),
-                    Optional.ofNullable(i.drawdownGrowthRate()).orElse(BigDecimal.ZERO));
+                    Optional.ofNullable(i.drawdownGrowthRate()).orElse(BigDecimal.ZERO),
+                    Optional.ofNullable(i.changes()).orElse(List.of()).stream()
+                            .map(FinancialItemMapper::toChange)
+                            .toList());
 
             case IncomeDto i -> new Income(
                     i.name(), i.description(),
@@ -50,6 +54,18 @@ public class FinancialItemMapper {
             case FinancialEventDto e -> new FinancialEvent(
                     e.name(), e.description(),
                     YearMonth.parse(e.date()), e.amount());
+        };
+    }
+
+    private static InvestmentChange toChange(InvestmentChangeDto dto) {
+        return switch (dto) {
+            case InvestmentChangeDto.SaleDto s -> new InvestmentChange.Sale(
+                    YearMonth.parse(s.date()),
+                    Optional.ofNullable(s.amount()),
+                    Optional.ofNullable(s.percent()),
+                    Optional.ofNullable(s.target()));
+            case InvestmentChangeDto.DrawdownDto d -> new InvestmentChange.DrawdownChange(
+                    YearMonth.parse(d.date()), d.monthlyDrawdown());
         };
     }
 }
