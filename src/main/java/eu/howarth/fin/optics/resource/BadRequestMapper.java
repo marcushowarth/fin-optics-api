@@ -37,7 +37,8 @@ public class BadRequestMapper {
         for (Path.Node node : violation.getPropertyPath()) {
             name = node.getName();
         }
-        return name;
+        // The body parameter has no name without -parameters (arg0); say what it is instead.
+        return name.matches("arg\\d+") ? "request body" : name;
     }
 
     private static Response badRequest(String message) {
