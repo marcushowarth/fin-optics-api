@@ -40,11 +40,12 @@ public class ProjectionResource {
     @Produces(MediaType.APPLICATION_JSON)
     @Blocking
     public ProjectionResponse project(ProjectionRequest request) {
-        YearMonth from = YearMonth.parse(request.from());
-        YearMonth to   = YearMonth.parse(request.to());
-        YearMonth base = YearMonth.parse(request.base());
+        required(request, "request body");
+        YearMonth from = YearMonth.parse(required(request.from(), "from"));
+        YearMonth to   = YearMonth.parse(required(request.to(), "to"));
+        YearMonth base = YearMonth.parse(required(request.base(), "base"));
 
-        List<FinancialItem> items = new ArrayList<>(request.items().stream()
+        List<FinancialItem> items = new ArrayList<>(required(request.items(), "items").stream()
                 .map(FinancialItemMapper::toModel)
                 .toList());
 
@@ -61,6 +62,14 @@ public class ProjectionResource {
         }
 
         return ProjectionResponse.from(nominal, realTerms);
+    }
+
+    /** A missing field is the caller's mistake: IllegalArgumentException becomes a 400 that names it. */
+    private static <T> T required(T value, String field) {
+        if (value == null) {
+            throw new IllegalArgumentException(field + " is required");
+        }
+        return value;
     }
 
     private IndexScenarioSet buildScenarioSet(List<ScenarioDefinition> defs, YearMonth to) {

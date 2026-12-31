@@ -140,3 +140,16 @@ Content-Type: application/json
 HTTP 400
 [Asserts]
 jsonpath "$.error" contains "loop"
+
+# A request with no "from" is a client error, not a server error
+POST {{host}}/api/projection
+Content-Type: application/json
+{
+  "to": "2026-08",
+  "base": "2026-01",
+  "startingCash": 0,
+  "items": [],
+  "scenarios": []
+}
+HTTP 400
+[Asserts]
