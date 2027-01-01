@@ -2,14 +2,17 @@ package eu.howarth.fin.optics.dto;
 
 import eu.howarth.fin.optics.dto.item.FinancialItemDto;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+
 import java.math.BigDecimal;
 import java.util.List;
 
 public record ProjectionRequest(
-        String from,
-        String to,
-        String base,
+        @NotBlank String from,
+        @NotBlank String to,
+        @NotBlank String base,
         BigDecimal startingCash,
-        List<FinancialItemDto> items,
+        @NotNull List<FinancialItemDto> items,
         List<ScenarioDefinition> scenarios
 ) {}

@@ -3,8 +3,13 @@ package eu.howarth.fin.optics.resource;
 import io.quarkus.test.junit.QuarkusTest;
 import org.junit.jupiter.api.Test;
 
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
 import static io.restassured.RestAssured.given;
 import static org.hamcrest.Matchers.anEmptyMap;
+import static org.hamcrest.Matchers.containsString;
 import static org.hamcrest.Matchers.not;
 import static org.hamcrest.Matchers.notNullValue;
 
@@ -82,5 +87,33 @@ class ProjectionResourceTest {
                 .statusCode(200)
                 .body("nominal.itemPositions.a1", not(anEmptyMap()))
                 .body("nominal.itemPositions.b2", not(anEmptyMap()));
+    }
+
+    @Test
+    void aMissingRequiredFieldIsABadRequestNamingIt() {
+        for (String field : List.of("from", "to", "base", "items")) {
+            Map<String, Object> body = new HashMap<>(Map.of(
+                    "from", "2026-01", "to", "2026-08", "base", "2026-01",
+                    "startingCash", 0, "items", List.of(), "scenarios", List.of()));
+            body.remove(field);
+            given()
+                    .contentType("application/json")
+                    .body(body)
+            .when()
+                    .post("/api/projection")
+            .then()
+                    .statusCode(400)
+                    .body("error", containsString(field));
+        }
+    }
+
+    @Test
+    void anEmptyBodyIsABadRequest() {
+        given()
+                .contentType("application/json")
+        .when()
+                .post("/api/projection")
+        .then()
+                .statusCode(400);
     }
 }

@@ -41,3 +41,14 @@ jobs:
         run: mvn package
         env:
           PACKAGES_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
+
+      - name: API tests
+        run: |
+          java -jar target/quarkus-app/quarkus-run.jar &
+          trap "kill $!" EXIT
+          hurl() {
+            docker run --rm --network host --user "$(id -u):$(id -g)" -v "$PWD:/work" -w /work \
+              ghcr.io/orange-opensource/hurl:8.1.0 "$@"
+          }
+          hurl --test --variables-file tests/hurl/local.env tests/hurl/01-smoke.hurl
+          hurl --test --variables-file tests/hurl/local.env --report-junit target/hurl.xml tests/hurl/0[2-5]-*.hurl

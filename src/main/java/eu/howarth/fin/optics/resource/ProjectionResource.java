@@ -18,6 +18,8 @@ import eu.howarth.fin.priceindex.projection.PriceIndexProjector;
 import eu.howarth.fin.priceindex.scenario.IndexScenario;
 import eu.howarth.fin.priceindex.scenario.IndexScenarioSet;
 import io.smallrye.common.annotation.Blocking;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.NotNull;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.POST;
 import jakarta.ws.rs.Path;
@@ -39,7 +41,7 @@ public class ProjectionResource {
     @Consumes(MediaType.APPLICATION_JSON)
     @Produces(MediaType.APPLICATION_JSON)
     @Blocking
-    public ProjectionResponse project(ProjectionRequest request) {
+    public ProjectionResponse project(@Valid @NotNull ProjectionRequest request) {
         YearMonth from = YearMonth.parse(request.from());
         YearMonth to   = YearMonth.parse(request.to());
         YearMonth base = YearMonth.parse(request.base());
